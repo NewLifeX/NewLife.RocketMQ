@@ -1,5 +1,28 @@
 # 更新日志
 
+## v4.0.2026.1201 (2026-12-01)
+
+### 目标框架与 AOT
+- **net11.0 目标**：包与多 TFM 测试工程新增 net11.0（含 -windows 变体），CI 测试矩阵、AOT 兼容分析与包资产校验同步支持，net11.0 复用 net10.0 的 AOT/裁剪资产
+- **AOT 清单一致性守卫**：新增用例比对 `MqJsonContext` 的 `JsonSerializable` 与 `MqJsonAot` 的 `DynamicDependency` 两份清单，漏改即失败，避免 AOT 下对象体被静默序列化为 `{}`
+- **ICU 版 AOT 冒烟**：新增以 `InvariantGlobalization=false` 发布运行的作业，补齐 AOT 下译文命中的回归（其余作业为不变全球化，只验证英文回退）
+- **[fix]** AOT 冒烟断言固定界面语言，避免非英文区域环境下误报失败
+- **[fix]** 包消费冒烟改为按注入的包版本校验主版本，不再写死版本号
+
+### 依赖更新
+- **NewLife.Core 12.1.2026.1201**：上游由 12.0 预发布版升级到 12.1 正式版；本包发布时只依赖正式版 NuGet 包，六目标（net45/net461/netstandard2.0/netstandard2.1/net10.0/net11.0）编译零代码告警
+
+### 持续集成
+- NuGet 发布改用 Trusted Publishing（OIDC 短期凭据，保留 nugetKey 兜底），不再长期保存明文包密钥
+- GitHub Actions 升级到最新主版本，消除 Node.js 20 弃用告警
+- 本地化作业过滤范围由 `LocalizationTests` 扩大为全量 `XUnitTest.I18n` 命名空间，纳入跨文化鲁棒性用例
+- 龙芯 LA64 用例改在 loong64 容器内执行，不再依赖宿主仿真细节
+
+### 文档与协作
+- 补充对象体序列化的 NativeAOT 登记提示与 LA64 容器化测试方案；同步多语言词条数与依赖版本；生态版图更新至 8 层 44 项
+
+---
+
 ## v4.0.2026.1024 (2026-10-24)
 
 ### 大版本与兼容性

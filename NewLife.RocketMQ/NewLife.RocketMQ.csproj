@@ -37,7 +37,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.RocketMQ</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;RocketMQ;纯托管;零依赖;Remoting;gRPC;阿里云;华为云;腾讯云;消息队列;MQ;分布式;事务消息;延迟消息;顺序消息;死信队列;事件总线;EventBus;MessageQueue;Queuing;Cloud;AOT;Localization;dotnet;csharp;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>主版本升级：依赖 NewLife.Core 12 核心网络库并适配其消息栈与运行时多语言，程序集版本提升到 4.0；新增事件总线 RocketMqEventBus&lt;T&gt; 与事件枢纽工厂，支持跨进程发布订阅；全部运行时消息改为英文源文并内置 31 种语言词表，按文化自动翻译；net10.0 开启 NativeAOT 兼容并新增 MqAot.RegisterBodyType 对象体登记 API；打通 RocketMQ 5.x gRPC Proxy 链路，覆盖消费重试、死信、事务、FIFO 与 ACL 2.0；修复大消息解压、解码失败导致队列假死与轨迹分发器泄漏；发布流程同时推送 NuGet.org 与 GitHub Packages，并依据 ChangeLog 自动创建 GitHub Release</PackageReleaseNotes>
+    <PackageReleaseNotes>新增 net11.0 目标框架并同步 CI、AOT 兼容分析与包资产校验；升级依赖到 NewLife.Core 12.1.2026.1201 正式版，发布包不再引用预发布依赖；新增 JSON 上下文与 AOT 元数据清单一致性守卫，避免裁剪后对象体静默序列化为空；AOT 冒烟新增 ICU 全球化变体，覆盖译文命中回归；NuGet 发布改用 Trusted Publishing（OIDC）短期凭据</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -69,7 +69,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.Core" Version="12.0.2026.1109-beta0553" />
+    <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
   </ItemGroup>
 
 </Project>
