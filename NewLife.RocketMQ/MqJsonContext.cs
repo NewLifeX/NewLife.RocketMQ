@@ -19,5 +19,10 @@ namespace NewLife.RocketMQ;
 [JsonSerializable(typeof(MessageQueueModel))]
 [JsonSerializable(typeof(OffsetWrapperModel))]
 [JsonSerializable(typeof(ConsumerStatesModel))]
+[JsonSerializable(typeof(Dictionary<String, String>))]
+[JsonSerializable(typeof(Dictionary<String, Object>))]
+[JsonSerializable(typeof(Dictionary<String, Int64>))]
+[JsonSerializable(typeof(IList<SubscriptionData>))]
+[JsonSerializable(typeof(SubscriptionData[]))]
 internal partial class MqJsonContext : JsonSerializerContext { }
 #endif

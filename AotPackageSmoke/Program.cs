@@ -141,6 +141,16 @@ Check("消息体·自定义类型序列化", () =>
     full.SetBody(new SmokeDto { Name = "n", Value = 7 });
     Console.WriteLine($"    diag: MqAot.RegisterBodyType = {full.BodyString}");
     Assert(full.BodyString != null && full.BodyString.Contains("\"Name\":\"n\""), $"登记后仍序列化为 {full.BodyString}");
+
+    // 库内默认 JSON 主机：net10+ 已注入源生成上下文，经运行时类型入口（事件总线、对象体）序列化不再依赖成员可反射枚举
+    var host = new Producer().JsonHost;
+    Assert(host != null, "生产者默认 JsonHost 为空");
+    var busBody = host.Write(new SmokeDto { Name = "ec", Value = 8 });
+    Console.WriteLine($"    diag: 默认 JsonHost         = {busBody}");
+    Assert(busBody.Contains("ec") && busBody.Contains("8"), $"事件体序列化丢失成员：{busBody}");
+
+    var roundTrip = host.Read<SmokeDto>(busBody, null);
+    Assert(roundTrip != null && roundTrip.Name == "ec" && roundTrip.Value == 8, $"事件体反序列化失败：{busBody}");
 });
 
 Check("消息压缩·ZLIB 往返与上限", () =>

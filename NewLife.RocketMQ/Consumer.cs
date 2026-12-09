@@ -1392,7 +1392,7 @@ public class Consumer : MqBase
             var json = File.ReadAllText(file);
             if (String.IsNullOrWhiteSpace(json)) return [];
 
-            return JsonHelper.Default.Read<Dictionary<String, Int64>>(json, null) ?? [];
+            return JsonHost.Read<Dictionary<String, Int64>>(json, null) ?? [];
         }
         catch
         {
@@ -1420,7 +1420,7 @@ public class Consumer : MqBase
         if (!String.IsNullOrEmpty(dir) && !Directory.Exists(dir))
             Directory.CreateDirectory(dir);
 
-        File.WriteAllText(file, JsonHelper.Default.Write(dic));
+        File.WriteAllText(file, JsonHost.Write(dic));
     }
 
     #endregion

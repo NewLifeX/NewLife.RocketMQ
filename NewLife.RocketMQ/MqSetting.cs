@@ -1,12 +1,25 @@
 ﻿using System.ComponentModel;
+#if NET10_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using NewLife.Configuration;
 
 namespace NewLife.RocketMQ;
 
 /// <summary>RocketMQ配置</summary>
+/// <remarks>
+/// net10.0/net11.0 目标下声明元数据根：NativeAOT 裁剪后配置绑定仍能按名称读写成员，
+/// 否则 <see cref="Config{T}.Current"/> 从配置源绑定时会全部落空。
+/// </remarks>
 [Config("RocketMQ")]
 public class MqSetting : Config<MqSetting>
 {
+#if NET10_0_OR_GREATER
+    /// <summary>实例化。声明元数据根，裁剪后配置绑定仍可读写公开属性</summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(MqSetting))]
+    public MqSetting() { }
+#endif
+
     /// <summary>名称服务器。将从该地址获取Broker</summary>
     [Description("NameServer address. Brokers are discovered from it.")]
     public String NameServer { get; set; }

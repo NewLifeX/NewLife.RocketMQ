@@ -519,6 +519,53 @@ Check("埋点·对象标签序列化", () =>
     Assert(span.Tag != null && span.Tag.Contains("\"Header\""), $"Command 标签序列化失败：{span.Tag}");
 });
 
+Check("事件总线·默认序列化器走源生成上下文", () =>
+{
+    // 默认 JsonHost 必须注入 MqJsonContext，否则 AOT 下运行时类型入口（事件体、对象体）会回退反射并序列化为 {}
+    var host = new Producer().JsonHost;
+    Assert(host != null, "生产者默认 JsonHost 为空");
+
+    var evt = new AotSmokeEvent { UserName = "aot", Level = 7 };
+    var json = host.Write(evt);
+    Assert(json.Contains("aot") && json.Contains("7"), $"事件体序列化丢失成员：{json}");
+
+    var back = host.Read<AotSmokeEvent>(json, null);
+    Assert(back != null && back.UserName == "aot" && back.Level == 7, $"事件体反序列化失败：{json}");
+});
+
+await CheckAsync("HTTP·SocketsHttpHandler 可用", async () =>
+{
+    // 裁剪环境若丢掉 SocketsHttpHandler，此处会抛 PlatformNotSupportedException；用本地回环服务验证，不依赖外网
+    var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+    listener.Start();
+    try
+    {
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var server = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            using var ns = client.GetStream();
+            var buf = new Byte[1024];
+            _ = await ns.ReadAsync(buf, 0, buf.Length);
+            var body = "nameserver:9876"u8.ToArray();
+            var head = System.Text.Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n");
+            await ns.WriteAsync(head, 0, head.Length);
+            await ns.WriteAsync(body, 0, body.Length);
+            await ns.FlushAsync();
+        });
+
+        using var http = new System.Net.Http.HttpClient();
+        var html = await http.GetStringAsync($"http://127.0.0.1:{port}/");
+        await server;
+
+        Assert(html.Trim() == "nameserver:9876", $"HTTP 响应不一致：{html}");
+    }
+    finally
+    {
+        listener.Stop();
+    }
+});
+
 Check("gRPC·超时头与访问点解析", () =>
 {
     Assert(GrpcClient.FormatTimeout(TimeSpan.FromSeconds(30)) == "30000m", "超时头格式错误");
@@ -902,3 +949,11 @@ Console.WriteLine($"用例 {count} 个，失败 {failures.Count} 个");
 foreach (var item in failures) Console.WriteLine($"  - {item}");
 
 return failures.Count == 0 ? 0 : 1;
+
+/// <summary>事件总线用例的事件体。未登记在库内元数据清单，用于验证默认 JsonHost 的运行时类型解析</summary>
+internal sealed class AotSmokeEvent
+{
+    public String UserName { get; set; }
+
+    public Int32 Level { get; set; }
+}

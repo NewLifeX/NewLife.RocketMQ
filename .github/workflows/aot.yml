@@ -36,6 +36,9 @@ jobs:
       run: dotnet build NewLife.RocketMQ\NewLife.RocketMQ.csproj -f net10.0 -c Release -warnaserror -p:EnableSourceLink=false
     - name: AOT Analyzer Check (net11)
       run: dotnet build NewLife.RocketMQ\NewLife.RocketMQ.csproj -f net11.0 -c Release -warnaserror -p:EnableSourceLink=false
+    - name: AOT Analyzer Check (AotSmoke)
+      # 冒烟工程集成在仓库内：新增 POCO 未登记时，IL 告警在此阻断，而不是借聚合摘要滑过
+      run: dotnet build AotSmoke\AotSmoke.csproj -c Release -warnaserror -p:EnableSourceLink=false
 
   aot:
     name: aot (${{ matrix.rid }})

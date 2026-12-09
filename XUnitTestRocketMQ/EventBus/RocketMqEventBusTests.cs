@@ -186,6 +186,25 @@ public class RocketMqEventBusTests
     }
 
     [Fact]
+    [DisplayName("发布与分发_默认序列化器本机往返一致")]
+    public async Task PublishThenConsume_DefaultHost_RoundTrip()
+    {
+        var producer = new FakeProducer();
+        using var bus = new TestBus<OnlineEvent>(producer, CreateConsumer("t"), "nx_event_topic");
+
+        OnlineEvent received = null;
+        await bus.SubscribeAsync((OnlineEvent evt) => received = evt, "local");
+
+        await bus.PublishAsync(new OnlineEvent { UserName = "rimQiu", Level = 3 });
+        var ok = await bus.ConsumeAsync(new MessageQueue(), [new MessageExt { MsgId = "rt", Body = producer.LastMessage.Body }]);
+
+        Assert.True(ok);
+        Assert.NotNull(received);
+        Assert.Equal("rimQiu", received.UserName);
+        Assert.Equal(3, received.Level);
+    }
+
+    [Fact]
     [DisplayName("分发_处理器异常_返回失败以触发回投")]
     public async Task ConsumeAsync_HandlerThrows_ReturnsFalse()
     {

@@ -55,7 +55,12 @@ public class RocketMqEventBus<[DynamicallyAccessedMembers(DynamicallyAccessedMem
     public Boolean OwnClients { get; }
 
     /// <summary>事件体序列化器。默认取生产者的 JsonHost</summary>
+    /// <remarks>net10.0/net11.0 目标未取到生产者时，回退到本库源生成上下文，保证 NativeAOT 裁剪后事件体仍可序列化</remarks>
+#if NET10_0_OR_GREATER
+    public IJsonHost JsonHost { get; set; } = new SystemJson(MqJsonContext.Default);
+#else
     public IJsonHost JsonHost { get; set; } = JsonHelper.Default;
+#endif
 
     /// <summary>链路追踪</summary>
     public ITracer? Tracer { get; set; }
@@ -92,7 +97,7 @@ public class RocketMqEventBus<[DynamicallyAccessedMembers(DynamicallyAccessedMem
 
         Topic = topic;
         Group = group;
-        JsonHost = producer.JsonHost ?? JsonHelper.Default;
+        if (producer.JsonHost != null) JsonHost = producer.JsonHost;
         Tracer = producer.Tracer;
 
         producer.Topic = topic;

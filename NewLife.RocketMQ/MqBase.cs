@@ -131,7 +131,15 @@ public abstract class MqBase : DisposeBase
     private AclOptions _aclOptions;
 
     /// <summary>Json序列化主机</summary>
+    /// <remarks>
+    /// net10.0/net11.0 目标默认注入本库源生成上下文 <c>MqJsonContext</c>，使运行时类型入口（对象体、事件、心跳等）
+    /// 在 NativeAOT 裁剪后仍能解析成员；其余目标无裁剪概念，保持默认实现。
+    /// </remarks>
+#if NET10_0_OR_GREATER
+    public IJsonHost JsonHost { get; set; } = new SystemJson(MqJsonContext.Default);
+#else
     public IJsonHost JsonHost { get; set; } = JsonHelper.Default;
+#endif
 
     /// <summary>性能追踪器</summary>
     public ITracer Tracer { get; set; } = DefaultTracer.Instance;
